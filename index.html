@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesquisa de Interesse — Desenvolvimento Profissional</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --blue: #0ea5e9;
+  --blue-dark: #0284c7;
+  --green: #10b981;
+  --green-dark: #059669;
+  --teal: #06b6d4;
+  --text: #0c2340;
+  --muted: #4a7c9a;
+  --card-bg: rgba(255,255,255,0.78);
+  --border: rgba(14,165,233,0.18);
+  --radius: 24px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--text);
+}
+
+
+@keyframes bgShift {
+  0%   { background: linear-gradient(155deg,#dbeafe 0%,#ecfdf5 20%,#e0f2fe 40%,#ccfbf1 60%,#cffafe 80%,#d1fae5 100%); }
+  50%  { background: linear-gradient(170deg,#e0f2fe 0%,#d1fae5 25%,#ccfbf1 50%,#dbeafe 75%,#ecfdf5 100%); }
+  100% { background: linear-gradient(140deg,#ccfbf1 0%,#cffafe 20%,#dbeafe 45%,#d1fae5 65%,#e0f2fe 100%); }
+}
+#root {
+  height: 100vh;
+  background: linear-gradient(155deg, #dbeafe 0%, #ecfdf5 20%, #e0f2fe 40%, #ccfbf1 60%, #cffafe 80%, #d1fae5 100%);
+  animation: bgShift 18s ease-in-out infinite alternate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── BACKGROUND ── */
+#bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dot-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(14,165,233,0.09) 1.5px, transparent 1.5px);
+  background-size: 38px 38px;
+  pointer-events: none;
+  animation: gridShift 20s linear infinite;
+}
+@keyframes gridShift {
+  0%   { background-position: 0 0; }
+  100% { background-position: 38px 38px; }
+}
+
+/* Floating geometric elements */
+.geo-el {
+  position: absolute;
+  pointer-events: none;
+  animation: geoFloat ease-in-out infinite;
+}
+
+/* Rings */
+.geo-ring {
+  border-radius: 50%;
+  border: 2px solid transparent;
+  animation: ringOrbit linear infinite;
+}
+.gr1 { width:220px; height:220px; top:8%;  right:12%; border-color:rgba(14,165,233,0.18); animation-duration:40s; }
+.gr2 { width:140px; height:140px; top:8%;  right:12%; border-color:rgba(14,165,233,0.09); animation-duration:28s; animation-direction:reverse; }
+.gr3 { width:160px; height:160px; bottom:15%; left:8%; border-color:rgba(16,185,129,0.16); animation-duration:35s; }
+.gr4 { width:90px;  height:90px;  bottom:15%; left:8%; border-color:rgba(6,182,212,0.12);  animation-duration:22s; animation-direction:reverse; }
+.gr5 { width:100px; height:100px; top:50%;  left:5%; border-color:rgba(14,165,233,0.1);   animation-duration:30s; }
+.gr6 { width:180px; height:180px; bottom:8%; right:10%; border-color:rgba(52,211,153,0.12); animation-duration:45s; }
+
+@keyframes ringOrbit { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+/* Squares */
+.geo-sq {
+  border-radius: 16px;
+  border: 1.5px solid transparent;
+  animation: sqDrift ease-in-out infinite, sqSpin2 linear infinite;
+}
+.gs1 { width:70px; height:70px; top:18%; left:18%; border-color:rgba(14,165,233,0.13); animation-duration:6s, 38s; animation-delay:0s, 0s; }
+.gs2 { width:45px; height:45px; top:72%; right:18%; border-color:rgba(16,185,129,0.14); animation-duration:8s, 28s; animation-delay:-3s, -5s; }
+.gs3 { width:30px; height:30px; top:30%; left:80%; border-color:rgba(6,182,212,0.12);   animation-duration:7s, 32s; animation-delay:-2s, -10s; }
+
+@keyframes sqDrift {
+  0%,100% { transform: translateY(0); }
+  50%      { transform: translateY(-18px); }
+}
+@keyframes sqSpin2 { from{rotate:0deg} to{rotate:360deg} }
+
+/* Hexagons (using clip-path) */
+.geo-hex {
+  background: rgba(14,165,233,0.07);
+  clip-path: polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);
+  animation: hexFloat ease-in-out infinite;
+}
+.gh1 { width:80px; height:90px; top:60%; right:8%; background:rgba(14,165,233,0.06); animation-duration:9s; }
+.gh2 { width:50px; height:56px; top:25%; left:6%; background:rgba(16,185,129,0.07); animation-duration:11s; animation-delay:-4s; }
+.gh3 { width:35px; height:40px; bottom:30%; right:25%; background:rgba(6,182,212,0.06); animation-duration:7s; animation-delay:-6s; }
+@keyframes hexFloat {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-22px) rotate(8deg); }
+}
+
+/* Triangle */
+.geo-tri {
+  width: 0; height: 0;
+  border-left: 25px solid transparent;
+  border-right: 25px solid transparent;
+  border-bottom: 44px solid rgba(14,165,233,0.07);
+  animation: triDrift ease-in-out infinite;
+}
+.gt1 { top:42%; right:5%; animation-duration:10s; }
+.gt2 { bottom:42%; left:3%; border-bottom-color: rgba(16,185,129,0.07); animation-duration:13s; animation-delay:-5s; }
+@keyframes triDrift {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-16px) rotate(12deg); }
+}
+
+/* Dots cluster */
+.dot-c {
+  position: absolute;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 8px;
+  pointer-events: none;
+  animation: dotFloat ease-in-out infinite;
+}
+.dot-c span {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: rgba(14,165,233,0.18);
+  display: block;
+}
+.dc1 { top:15%; right:30%; animation-duration:8s; }
+.dc2 { bottom:20%; left:30%; animation-duration:11s; animation-delay:-3s; }
+.dc2 span { background: rgba(16,185,129,0.18); }
+@keyframes dotFloat {
+  0%,100% { transform:translateY(0) scale(1); opacity:0.7; }
+  50%      { transform:translateY(-14px) scale(1.08); opacity:1; }
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,0.88);
+  border-radius: var(--radius);
+  padding: 32px 44px;
+  width: min(620px, 94vw);
+  max-height: 95vh;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-shadow:
+    0 0 0 1px rgba(14,165,233,0.08),
+    0 8px 48px rgba(14,165,233,0.10),
+    0 2px 12px rgba(0,0,0,0.04);
+  position: relative;
+  z-index: 10;
+}
+.card::-webkit-scrollbar { display: none; }
+
+/* ── LOGO ROW ── */
+.logo-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.logo-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--blue), var(--green));
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 3px 12px rgba(14,165,233,0.25);
+  transition: transform 0.15s;
+}
+.logo-mark:active { transform: scale(0.93); }
+.logo-mark svg { width: 18px; height: 18px; }
+.logo-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+/* ── PROGRESS ── */
+.prog-track {
+  height: 3px;
+  background: rgba(14,165,233,0.1);
+  border-radius: 3px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  border-radius: 3px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── QUESTION ── */
+.q-meta {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.q-text {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+
+/* ── OPTIONS ── */
+.opts { display: flex; flex-direction: column; gap: 7px; }
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 15px;
+  border: 1.5px solid rgba(14,165,233,0.14);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.18s, background 0.2s;
+  background: rgba(255,255,255,0.5);
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.opt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(14,165,233,0.05), rgba(16,185,129,0.03));
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.opt:hover { border-color: rgba(14,165,233,0.35); transform: translateX(3px); }
+.opt:hover::after { opacity: 1; }
+.opt.sel { border-color: var(--blue); background: rgba(14,165,233,0.05); }
+.opt.sel::after { opacity: 1; }
+
+.opt-dot {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(14,165,233,0.28);
+  flex-shrink: 0;
+  position: relative;
+  transition: all 0.2s;
+  z-index: 1;
+}
+.opt.sel .opt-dot {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+.opt.sel .opt-dot::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: white;
+}
+.opt-lbl {
+  font-size: 14.5px;
+  color: var(--text);
+  font-weight: 400;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+}
+
+/* inline other input */
+.other-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 6px;
+  z-index: 1;
+  position: relative;
+}
+.other-wrap .opt-lbl { flex: 0 auto; }
+.other-inline {
+  flex: 1;
+  border: none;
+  border-bottom: 1.5px solid rgba(14,165,233,0.3);
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  padding: 1px 4px;
+}
+.other-inline:focus { border-color: var(--blue); }
+.other-inline::placeholder { color: rgba(74,124,154,0.4); }
+
+/* ── TEXT INPUTS ── */
+.q-field {
+  width: 100%;
+  padding: 13px 17px;
+  border: 1.5px solid rgba(14,165,233,0.16);
+  border-radius: 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  background: rgba(255,255,255,0.65);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  resize: none;
+}
+.q-field:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(14,165,233,0.08);
+}
+.q-field::placeholder { color: rgba(74,124,154,0.45); }
+
+/* ── HINT ── */
+.q-hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  opacity: 0.7;
+}
+
+/* ── NAV ROW ── */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.btn-back {
+  background: transparent;
+  color: var(--muted);
+  border: 1.5px solid rgba(14,165,233,0.18);
+  border-radius: 12px;
+  padding: 11px 22px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-back:hover { border-color: rgba(14,165,233,0.38); color: var(--text); }
+
+.btn-next {
+  background: linear-gradient(135deg, var(--blue), #0c96d1);
+  color: white;
+  border: none;
+  border-radius: 13px;
+  padding: 13px 30px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 18px rgba(14,165,233,0.28);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-next:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(14,165,233,0.38); }
+.btn-next:active:not(:disabled) { transform: translateY(0); }
+.btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ── INTRO ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(14,165,233,0.09);
+  color: var(--blue);
+  border-radius: 100px;
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.intro-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+  margin-bottom: 14px;
+}
+.intro-body {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.68;
+  margin-bottom: 8px;
+}
+.intro-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 22px;
+  opacity: 0.75;
+}
+
+/* ── THANK YOU ── */
+.ty-wrap { text-align: center; padding: 16px 0; }
+.ty-circle {
+  width: 76px; height: 76px;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 26px;
+  box-shadow: 0 6px 28px rgba(16,185,129,0.3);
+  animation: popIn 0.55s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+@keyframes popIn {
+  from { transform: scale(0); opacity:0; }
+  to   { transform: scale(1); opacity:1; }
+}
+.ty-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.ty-body { font-size: 15px; color: var(--muted); line-height: 1.7; max-width: 420px; margin: 0 auto; }
+.ty-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+/* ── ADMIN ── */
+.admin-head { margin-bottom: 24px; }
+.admin-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text);
+}
+.admin-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.res-block { margin-bottom: 22px; }
+.res-q {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(14,165,233,0.1);
+}
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+.bar-lbl { font-size: 13.5px; color: var(--text); width: 170px; flex-shrink: 0; line-height: 1.3; }
+.bar-track { flex: 1; height: 7px; background: rgba(14,165,233,0.09); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--green)); border-radius: 4px; transition: width 0.7s ease; }
+.bar-n { font-size: 12px; color: var(--muted); width: 26px; text-align: right; }
+
+.text-pile { display: flex; flex-direction: column; gap: 5px; }
+.text-pill {
+  font-size: 13px;
+  color: var(--text);
+  padding: 7px 12px;
+  background: rgba(14,165,233,0.05);
+  border-radius: 9px;
+  border-left: 2px solid rgba(14,165,233,0.2);
+}
+
+.divider { height: 1px; background: rgba(14,165,233,0.09); margin: 18px 0; }
+
+/* ── ADMIN TRIGGER ── */
+.admin-pill {
+  position: fixed;
+  bottom: 14px;
+  right: 18px;
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(14,165,233,0.14);
+  border-radius: 100px;
+  padding: 6px 14px;
+  font-size: 11px;
+  color: rgba(74,124,154,0.5);
+  cursor: pointer;
+  z-index: 99;
+  transition: all 0.2s;
+  user-select: none;
+}
+.admin-pill:hover { color: var(--muted); border-color: rgba(14,165,233,0.3); }
+
+/* ── TRANSITIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.42s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+@keyframes slideRight {
+  from { opacity: 0; transform: translateX(30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.slide-in { animation: slideRight 0.38s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+@keyframes slideLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.slide-in-back { animation: slideLeft 0.38s cubic-bezier(0.4,0,0.2,1) forwards; }
+
+@media (max-width: 520px) {
+  .card { padding: 30px 24px; }
+  .intro-title { font-size: 24px; }
+  .q-text { font-size: 18px; }
+  .bar-lbl { width: 120px; font-size: 12px; }
+}
+
+
+
+
+
+/* ── CELEBRATION ── */
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes floatUp {
+  0%   { transform: translateY(0) scale(0.6) rotate(-10deg); opacity:1; }
+  100% { transform: translateY(-150px) scale(1.3) rotate(10deg); opacity:0; }
+}
+@keyframes ringPulse {
+  0%   { transform:scale(0.6); opacity:0.8; }
+  100% { transform:scale(2.4); opacity:0; }
+}
+@keyframes checkDraw {
+  from { stroke-dashoffset: 60; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes titleShine {
+  0%,100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+.ty-circle {
+  position: relative;
+  width: 86px; height: 86px;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 28px;
+  box-shadow: 0 8px 32px rgba(16,185,129,0.35);
+  animation: popIn 0.55s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.ty-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(16,185,129,0.45);
+  width: 100%; height: 100%;
+  animation: ringPulse 1.6s ease-out infinite;
+}
+.ty-ring:nth-child(2) { animation-delay: 0.5s; border-color: rgba(14,165,233,0.35); }
+.ty-ring:nth-child(3) { animation-delay: 1.0s; border-color: rgba(6,182,212,0.25); }
+.ty-check {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: checkDraw 0.6s cubic-bezier(0.4,0,0.2,1) 0.3s forwards;
+}
+.ty-shine-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-bottom: 14px;
+  background: linear-gradient(90deg, #0c2340, #0ea5e9, #10b981, #0c2340);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleShine 3s ease infinite;
+}
+
+/* ── ROCKET ── */
+.rocket-el {
+  position: absolute;
+  font-size: 26px;
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform;
+  filter: drop-shadow(0 0 6px rgba(14,165,233,0.5));
+}
+
+/* ── SHOOTING STAR CSS fallback shapes ── */
+@keyframes shootAcross {
+  0%   { transform: translateX(0) translateY(0) scaleX(1); opacity:0; }
+  5%   { opacity: 1; }
+  95%  { opacity: 1; }
+  100% { transform: translateX(120vw) translateY(-40vh) scaleX(1); opacity:0; }
+}
+
+/* ── CUSTOM SELECT ── */
+.cs-wrap { position: relative; user-select: none; }
+.cs-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 17px;
+  border: 1.5px solid rgba(14,165,233,0.18);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.65);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-size: 15px;
+  color: var(--text);
+}
+.cs-trigger:hover { border-color: rgba(14,165,233,0.38); }
+.cs-trigger.open  { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(14,165,233,0.08); border-radius: 14px 14px 0 0; }
+.cs-trigger svg { flex-shrink:0; transition: transform 0.2s; }
+.cs-trigger.open svg { transform: rotate(180deg); }
+.cs-placeholder { color: rgba(74,124,154,0.5); }
+.cs-list {
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  background: rgba(255,255,255,0.97);
+  border: 1.5px solid var(--blue);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 8px 24px rgba(14,165,233,0.14);
+  z-index: 50;
+  overflow: hidden;
+  animation: dropDown 0.18s ease;
+}
+@keyframes dropDown {
+  from { opacity:0; transform:translateY(-6px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+.cs-item {
+  padding: 11px 17px;
+  font-size: 14.5px;
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s;
+  border-bottom: 1px solid rgba(14,165,233,0.06);
+}
+.cs-item:last-child { border-bottom: none; }
+.cs-item:hover { background: rgba(14,165,233,0.06); }
+.cs-item.chosen { background: rgba(14,165,233,0.08); color: var(--blue); font-weight: 500; }
+</style>
+
+<div id="root">
+  <canvas id="bg-canvas"></canvas>
+  <div class="dot-grid"></div>
+  <!-- Rings (concentric pairs) -->
+  <div class="geo-el geo-ring gr1"></div>
+  <div class="geo-el geo-ring gr2"></div>
+  <div class="geo-el geo-ring gr3"></div>
+  <div class="geo-el geo-ring gr4"></div>
+  <div class="geo-el geo-ring gr5"></div>
+  <div class="geo-el geo-ring gr6"></div>
+  <!-- Squares -->
+  <div class="geo-el geo-sq gs1"></div>
+  <div class="geo-el geo-sq gs2"></div>
+  <div class="geo-el geo-sq gs3"></div>
+  <!-- Hexagons -->
+  <div class="geo-el geo-hex gh1"></div>
+  <div class="geo-el geo-hex gh2"></div>
+  <div class="geo-el geo-hex gh3"></div>
+  <!-- Triangles -->
+  <div class="geo-el geo-tri gt1"></div>
+  <div class="geo-el geo-tri gt2"></div>
+  <!-- Dot clusters -->
+  <div class="geo-el dot-c dc1"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="geo-el dot-c dc2"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+  <div class="card" id="card"></div>
+  <div class="admin-pill" id="admin-pill">Área administrativa</div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────
+   CONFIGURAÇÃO — preencha as duas linhas abaixo
+   ───────────────────────────────────────────────────── */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMKpv-LOtVMmJ5fNGmcAOwrZa2AieyA0C6oyd4wY3-h9nEEss3sl6DHLXzPhMsp_Ex1Q/exec';
+const SHEET_URL  = 'https://docs.google.com/spreadsheets/d/1--xeIG6h_BriiYyTbHuJMEVAHINuVjf_S2kfOhvNevM/edit?gid=477869180#gid=477869180';
+/* ───────────────────────────────────────────────────── */
+
+const Q = [
+  {
+    id:'q0', type:'select',
+    text:'Qual é o seu cargo?',
+    placeholder:'Selecione seu cargo...',
+    opts:['Aprendiz','Limpeza','Fiscal','Manutenção','Encarregado','Administrativo','Supervisão','Coordenação']
+  },
+  {
+    id:'q1', type:'radio',
+    text:'Você teria interesse em participar de uma ação de desenvolvimento em parceria com instituição de ensino?',
+    opts:['Sim','Não','Talvez']
+  },
+  {
+    id:'q2', type:'radio',
+    text:'Hoje, você tem interesse em iniciar ou retomar algum curso?',
+    opts:['Sim','Não','Ainda estou pensando sobre isso']
+  },
+  {
+    id:'q3', type:'radio',
+    text:'Qual tipo de curso mais chama sua atenção neste momento?',
+    opts:['Ensino médio (Encejja)','Graduação','Pós-graduação','Curso técnico','Outro'],
+    hasOther:true, otherLabel:'Outro'
+  },
+  {
+    id:'q4', type:'text',
+    text:'Se você já tiver um curso em mente, qual seria?',
+    placeholder:'Ex: Logística, Administração, Inteligência Artificial...',
+    hint:'Campo opcional — pule se preferir.',
+    optional:true
+  },
+  {
+    id:'q5', type:'radio',
+    text:'Entre as instituições abaixo, qual despertaria mais seu interesse?',
+    opts:['Faculdade Estácio','Faculdade SENAC','Tenho interesse em ambas','Nenhuma das duas'],
+    hasOther:true, otherLabel:'Nenhuma das duas'
+  },
+  {
+    id:'q6', type:'radio',
+    text:'Qual modalidade seria mais interessante para você?',
+    opts:['Presencial','Semipresencial','Online','Tanto faz']
+  },
+  {
+    id:'q7', type:'textarea',
+    text:'Deixe alguma sugestão para essa ou outras parcerias de seu interesse:',
+    placeholder:'Suas sugestões são muito bem-vindas...',
+  }
+];
+
+const state = {
+  screen:'intro',   // intro | question | thanks | admin
+  qi:0,
+  answers:{},
+  otherVals:{},
+  goingBack:false
+};
+
+const card = document.getElementById('card');
+const adminPill = document.getElementById('admin-pill');
+
+function render() {
+  if      (state.screen==='intro')    renderIntro();
+  else if (state.screen==='question') renderQuestion();
+  else if (state.screen==='thanks')   renderThanks();
+  else if (state.screen==='admin')    renderAdmin();
+}
+
+/* ── INTRO ── */
+function renderIntro() {
+  card.innerHTML = `
+    <div class="fade-up">
+      <span class="tag">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2L2 7l10 5 10-5-10-5M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        Desenvolvimento Profissional
+      </span>
+      <div class="intro-title">Chegou a hora de pensar no seu próximo passo.</div>
+      <p class="intro-body">
+        Estamos construindo novas possibilidades de desenvolvimento profissional e queremos conhecer melhor os interesses dos nossos colaboradores.
+        A ideia é aproximar oportunidades que façam sentido de verdade para quem quer crescer, aprender e investir no próprio futuro.
+      </p>
+      <p class="intro-sub">Responda com sinceridade. Leva apenas alguns minutos.</p>
+      <div class="nav-row" style="justify-content:flex-start; flex-wrap:wrap; gap:12px; align-items:center">
+        <button class="btn-next" onclick="go('question')">
+          Começar
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+
+      </div>
+    </div>`;
+}
+
+/* ── QUESTION ── */
+function renderQuestion() {
+  const q   = Q[state.qi];
+  const num = state.qi + 1;
+  const pct = Math.round((num / (Q.length + 1)) * 100);
+  const ans = state.answers[q.id];
+  const anim = state.goingBack ? 'slide-in-back' : 'slide-in';
+
+  let body = '';
+
+  if (q.type === 'radio') {
+    body = `<div class="opts">`;
+    q.opts.forEach(o => {
+      const sel = ans === o;
+      const isOther = q.hasOther && o === q.otherLabel;
+      body += `
+        <div class="opt ${sel?'sel':''}" data-val="${esc(o)}" onclick="pickOpt('${q.id}','${esc(o)}',this)">
+          <div class="opt-dot"></div>
+          ${isOther
+            ? `<div class="other-wrap">
+                 <span class="opt-lbl">${o}. Descreva:</span>
+                 <input class="other-inline" id="other-inline-${q.id}" placeholder="qual?" value="${esc(state.otherVals[q.id]||'')}"
+                   onclick="event.stopPropagation()"
+                   oninput="state.otherVals['${q.id}']=this.value; if(this.value) pickOpt('${q.id}','${esc(o)}', this.closest('.opt'))">
+               </div>`
+            : `<span class="opt-lbl">${o}</span>`
+          }
+        </div>`;
+    });
+    body += `</div>`;
+  } else if (q.type === 'text') {
+    body = `<input class="q-field" type="text" id="qfield"
+      placeholder="${esc(q.placeholder)}" value="${esc(ans||'')}"
+      oninput="state.answers['${q.id}']=this.value; refreshBtn()">
+      ${q.hint?`<div class="q-hint">${q.hint}</div>`:''}`;
+  } else if (q.type === 'textarea') {
+    body = `<textarea class="q-field" rows="4" id="qfield"
+      placeholder="${esc(q.placeholder)}"
+      oninput="state.answers['${q.id}']=this.value; refreshBtn()">${ans||''}</textarea>
+      ${q.hint?`<div class="q-hint">${q.hint}</div>`:''}`;
+  } else if (q.type === 'select') {
+    const chosen = ans || '';
+    body = `<div class="cs-wrap" id="cs-${q.id}">
+      <div class="cs-trigger ${chosen?'':''}" onclick="toggleSelect('${q.id}')">
+        <span class="${chosen?'':'cs-placeholder'}">${chosen || esc(q.placeholder)}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="cs-list" id="cs-list-${q.id}" style="display:none">
+        ${q.opts.map(o=>`<div class="cs-item ${ans===o?'chosen':''}" onclick="pickSelect('${q.id}','${esc(o)}')">${o}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  const canGo = q.optional || !!ans;
+
+  card.innerHTML = `
+    <div class="logo-row">
+      <div class="logo-mark" onclick="logoTap()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5M2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <span class="logo-name">Pesquisa de Interesse</span>
+
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="prog" style="width:${pct}%"></div></div>
+    <div class="${anim}">
+      <div class="q-meta">Pergunta ${num} de ${Q.length}</div>
+      <div class="q-text">${q.text}</div>
+      ${body}
+      <div class="nav-row">
+        ${state.qi > 0 ? `<button class="btn-back" onclick="prevQ()">← Voltar</button>` : ''}
+        <button class="btn-next" id="btn-next" onclick="nextQ()" ${canGo?'':'disabled'}>
+          ${state.qi === Q.length-1 ? 'Enviar' : 'Próxima'}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>`;
+
+  state.goingBack = false;
+}
+
+/* ── THANKS ── */
+function renderThanks() {
+  card.innerHTML = `
+    <div class="ty-wrap fade-up">
+      <div class="ty-circle">
+        <div class="ty-ring"></div>
+        <div class="ty-ring"></div>
+        <div class="ty-ring"></div>
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline class="ty-check" points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <div class="ty-shine-title">Agradecemos pela sua participação!</div>
+      <p class="ty-body">Suas respostas foram registradas. Elas vão nos ajudar a trazer oportunidades que realmente fazem sentido para você e para a equipe.</p>
+      <div class="ty-ok" style="margin-top:18px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Respostas enviadas com sucesso
+      </div>
+    </div>`;
+  startCelebration();
+}
+
+/* ── ADMIN ── */
+function renderAdmin() {
+  card.innerHTML = `
+    <div class="fade-up">
+      <div class="admin-head">
+        <div class="admin-title">Painel de Resultados</div>
+        <div class="admin-sub">Carregando respostas...</div>
+      </div>
+    </div>`;
+  loadResults();
+}
+
+async function loadResults() {
+  let count = '—';
+  let errMsg = '';
+  if (!SCRIPT_URL || SCRIPT_URL === 'COLE_A_URL_DO_APPS_SCRIPT_AQUI') {
+    errMsg = 'Script URL não configurada. Siga o passo a passo de instalação.';
+  } else {
+    try {
+      const res = await fetch(SCRIPT_URL + '?action=count', { mode: 'cors' });
+      const data = await res.json();
+      if (data.count !== undefined) count = data.count;
+    } catch(e) { errMsg = 'Não foi possível conectar à planilha.'; }
+  }
+  // Build admin HTML (no 'all' variable needed — sheet is the source of truth)
+  const all = []; // kept for compatibility below
+
+  let html = `
+    <div class="admin-head">
+      <div class="admin-title">Painel de Resultados</div>
+      <div class="admin-sub">${count} resposta${count!==1?'s':''} registrada${count!==1?'s':''} na planilha</div>
+      ${errMsg ? `<div style="margin-top:10px;font-size:12px;color:#ef4444;padding:10px 14px;background:rgba(239,68,68,0.06);border-radius:10px">${errMsg}</div>` : ''}
+    </div>`;
+
+  html += `
+    <div style="background:rgba(14,165,233,0.05);border:1.5px solid rgba(14,165,233,0.14);border-radius:16px;padding:22px 24px;margin-bottom:16px">
+      <div style="font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px">Planilha Google Sheets</div>
+      <p style="font-size:14px;color:var(--text);line-height:1.6;margin-bottom:18px">
+        Todas as respostas são registradas diretamente na planilha. Acesse para ver o histórico completo, filtrar por cargo, exportar ou analisar os dados.
+      </p>
+      ${SHEET_URL && SHEET_URL !== 'COLE_O_LINK_DA_PLANILHA_AQUI'
+        ? `<a href="${SHEET_URL}" target="_blank"
+             style="display:inline-flex;align-items:center;gap:8px;
+                    background:linear-gradient(135deg,#10b981,#059669);
+                    color:white;text-decoration:none;border-radius:12px;
+                    padding:12px 22px;font-size:14px;font-weight:500;
+                    box-shadow:0 4px 14px rgba(16,185,129,0.28);transition:all .2s"
+             onmouseover="this.style.transform='translateY(-2px)'"
+             onmouseout="this.style.transform='none'">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Abrir planilha
+          </a>`
+        : `<div style="font-size:13px;color:var(--muted);font-style:italic">Configure o SHEET_URL no arquivo HTML para ver o link aqui.</div>`
+      }
+    </div>`;
+
+  html += `<div class="nav-row" style="margin-top:8px;justify-content:space-between">
+    <button class="btn-back" onclick="go('intro')">← Voltar</button>
+    <button onclick="clearAllResponses()"
+      style="padding:10px 18px;border:1.5px solid rgba(239,68,68,0.3);border-radius:11px;
+             background:transparent;font-family:'DM Sans',sans-serif;font-size:13px;
+             color:#ef4444;cursor:pointer;transition:all .2s"
+      onmouseover="this.style.background='rgba(239,68,68,0.06)'"
+      onmouseout="this.style.background='transparent'">
+      Zerar planilha
+    </button>
+  </div>`;
+
+  card.innerHTML = `<div class="slide-in">${html}</div>`;
+}
+
+/* ── ACTIONS ── */
+function go(screen) {
+  state.screen = screen;
+  if (screen === 'question') { state.qi = 0; state.answers = {}; state.otherVals = {}; }
+  render();
+}
+
+function toggleSelect(qid) {
+  const list = document.getElementById('cs-list-' + qid);
+  const trigger = document.querySelector('#cs-' + qid + ' .cs-trigger');
+  if (!list) return;
+  const open = list.style.display === 'block';
+  list.style.display = open ? 'none' : 'block';
+  trigger && trigger.classList.toggle('open', !open);
+}
+
+function pickSelect(qid, val) {
+  state.answers[qid] = val;
+  const list = document.getElementById('cs-list-' + qid);
+  const trigger = document.querySelector('#cs-' + qid + ' .cs-trigger');
+  if (list) list.style.display = 'none';
+  if (trigger) {
+    trigger.classList.remove('open');
+    const span = trigger.querySelector('span');
+    if (span) { span.textContent = val; span.classList.remove('cs-placeholder'); }
+  }
+  document.querySelectorAll('#cs-' + qid + ' .cs-item').forEach(i => i.classList.toggle('chosen', i.textContent===val));
+  refreshBtn();
+  // Close on outside click
+  setTimeout(() => document.addEventListener('click', function closeSelect(e) {
+    if (!e.target.closest('#cs-' + qid)) {
+      if (list) list.style.display = 'none';
+      document.removeEventListener('click', closeSelect);
+    }
+  }), 50);
+}
+
+function pickOpt(qid, val, el) {
+  state.answers[qid] = val;
+  document.querySelectorAll('.opt').forEach(o => o.classList.remove('sel'));
+  el.classList.add('sel');
+  const btn = document.getElementById('btn-next');
+  if (btn) btn.disabled = false;
+}
+
+function refreshBtn() {
+  const q = Q[state.qi];
+  const btn = document.getElementById('btn-next');
+  if (!btn) return;
+  btn.disabled = !(q.optional || state.answers[q.id]);
+}
+
+function nextQ() {
+  const q = Q[state.qi];
+  if (!q.optional && !state.answers[q.id]) return;
+  if (q.hasOther && state.answers[q.id]===q.otherLabel && state.otherVals[q.id]) {
+    state.answers[q.id+'_other'] = state.otherVals[q.id];
+  }
+  if (state.qi < Q.length - 1) {
+    state.qi++;
+    state.goingBack = false;
+    render();
+  } else {
+    submitSurvey();
+  }
+}
+
+function prevQ() {
+  if (state.qi > 0) {
+    state.qi--;
+    state.goingBack = true;
+    render();
+  }
+}
+
+async function submitSurvey() {
+  const payload = { ...state.answers, submittedAt: new Date().toISOString() };
+  try {
+    if (SCRIPT_URL && SCRIPT_URL !== 'COLE_A_URL_DO_APPS_SCRIPT_AQUI') {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }
+  } catch(e) {}
+  state.screen = 'thanks';
+  render();
+}
+
+let logoTaps = 0, logoTimer;
+function logoTap() {
+  logoTaps++;
+  clearTimeout(logoTimer);
+  if (logoTaps >= 5) { logoTaps = 0; state.screen='admin'; render(); }
+  else { logoTimer = setTimeout(()=>logoTaps=0, 2000); }
+}
+
+adminPill.addEventListener('click', () => { showAdminLogin(); });
+
+function esc(s) { return (s||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
+
+/* ── CANVAS BACKGROUND ── */
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const stars = []; let ssTimer = 0;
+  // Orbs config: [x%, y%, radius, hue, saturation, lightness, alpha, speedX, speedY, pulseSpeed]
+  const orbs = [
+    { xp:.12, yp:.15, r:260, h:200, s:80, l:60, a:.13, vx:.18, vy:.12, ps:.8 },
+    { xp:.85, yp:.80, r:300, h:155, s:75, l:58, a:.11, vx:-.14, vy:-.10, ps:1.0 },
+    { xp:.55, yp:.10, r:180, h:187, s:85, l:62, a:.10, vx:.10, vy:.16, ps:1.2 },
+    { xp:.10, yp:.70, r:200, h:165, s:70, l:60, a:.09, vx:.16, vy:-.12, ps:.7 },
+    { xp:.80, yp:.25, r:160, h:196, s:80, l:64, a:.12, vx:-.12, vy:.14, ps:0.9 },
+    { xp:.45, yp:.85, r:220, h:172, s:72, l:62, a:.08, vx:.08, vy:-.16, ps:1.1 },
+    { xp:.30, yp:.45, r:140, h:210, s:78, l:65, a:.07, vx:-.10, vy:.10, ps:0.6 },
+  ];
+
+  // Initialize real positions
+  orbs.forEach(o => {
+    o.x = o.xp * canvas.width;
+    o.y = o.yp * canvas.height;
+    o.phase = Math.random() * Math.PI * 2;
+  });
+
+  // Particles
+  const PTS = 28;
+  const pts = Array.from({length:PTS}, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: 1.5 + Math.random() * 2.5,
+    h: Math.random() > .5 ? 195 + Math.random()*20 : 155 + Math.random()*20,
+    a: .25 + Math.random() * .35,
+    vx: (Math.random()-.5) * .0003,
+    vy: (Math.random()-.5) * .0003,
+    pulse: Math.random() * Math.PI * 2,
+    ps: .5 + Math.random() * .8
+  }));
+
+  let t = 0;
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+
+    // Orbs
+    orbs.forEach(o => {
+      o.x += o.vx;
+      o.y += o.vy;
+      o.phase += 0.003 * o.ps;
+      const pulse = 1 + .05 * Math.sin(o.phase);
+      const cr = o.r * pulse;
+      // Bounce
+      if (o.x < -cr*.5) o.x = W + cr*.5;
+      if (o.x > W + cr*.5) o.x = -cr*.5;
+      if (o.y < -cr*.5) o.y = H + cr*.5;
+      if (o.y > H + cr*.5) o.y = -cr*.5;
+
+      const g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, cr);
+      g.addColorStop(0,   `hsla(${o.h},${o.s}%,${o.l}%,${o.a})`);
+      g.addColorStop(.5,  `hsla(${o.h},${o.s}%,${o.l}%,${o.a*.5})`);
+      g.addColorStop(1,   `hsla(${o.h},${o.s}%,${o.l}%,0)`);
+      ctx.beginPath();
+      ctx.arc(o.x, o.y, cr, 0, Math.PI*2);
+      ctx.fillStyle = g;
+      ctx.fill();
+    });
+
+    // Light sweep — slow diagonal shimmer
+    const sweepX = (Math.sin(t * .0004) * .5 + .5) * W;
+    const sg = ctx.createLinearGradient(sweepX-400, 0, sweepX+400, H);
+    sg.addColorStop(0,   'rgba(255,255,255,0)');
+    sg.addColorStop(.45, 'rgba(255,255,255,0.028)');
+    sg.addColorStop(.5,  'rgba(255,255,255,0.055)');
+    sg.addColorStop(.55, 'rgba(255,255,255,0.028)');
+    sg.addColorStop(1,   'rgba(255,255,255,0)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(0,0,W,H);
+
+    // Shooting stars
+    ssTimer++;
+    if (ssTimer > 55 + Math.floor(Math.random()*80)) {
+      const fromLeft = Math.random() > 0.3;
+      const goDown = !fromLeft && Math.random() > 0.5;
+      stars.push({
+        x: fromLeft ? -20 : Math.random()*W*0.6,
+        y: fromLeft ? Math.random()*H*0.65 : (goDown ? -20 : Math.random()*H*0.4),
+        vx: 9 + Math.random()*10,
+        vy: goDown ? 4+Math.random()*5 : 3 + Math.random()*5,
+        len: 130 + Math.random()*120,
+        life:0, maxLife: 38+Math.random()*28,
+        maxA: 0.85+Math.random()*0.15,
+        h: 42 + Math.random()*18
+      });
+      ssTimer = 0;
+    }
+    for (let i=stars.length-1;i>=0;i--) {
+      const s=stars[i]; s.life++; s.x+=s.vx; s.y+=s.vy;
+      const a = s.life<8 ? s.maxA*(s.life/8) : s.maxA*(1-(s.life-8)/(s.maxLife-8));
+      if (s.life>s.maxLife||a<=0){stars.splice(i,1);continue;}
+      const spd=Math.sqrt(s.vx*s.vx+s.vy*s.vy);
+      const tail=ctx.createLinearGradient(s.x-s.vx*(s.len/spd),s.y-s.vy*(s.len/spd),s.x,s.y);
+      tail.addColorStop(0,`hsla(${s.h},95%,65%,0)`);
+      tail.addColorStop(0.6,`hsla(${s.h},95%,70%,${a*0.6})`);
+      tail.addColorStop(1,`hsla(${s.h},100%,88%,${a})`);
+      ctx.beginPath();
+      ctx.moveTo(s.x-s.vx*(s.len/spd),s.y-s.vy*(s.len/spd));
+      ctx.lineTo(s.x,s.y);
+      ctx.strokeStyle=tail; ctx.lineWidth=4.5; ctx.stroke();
+      const gHead=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,12);
+      gHead.addColorStop(0,`hsla(0,0%,100%,${a})`);
+      gHead.addColorStop(0.3,`hsla(${s.h},100%,85%,${a*0.9})`);
+      gHead.addColorStop(1,`hsla(${s.h},100%,85%,0)`);
+      ctx.beginPath(); ctx.arc(s.x,s.y,10,0,Math.PI*2);
+      ctx.fillStyle=gHead; ctx.fill();
+    }
+
+    // Floating particles
+    pts.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      p.pulse += 0.02 * p.ps;
+      if (p.x < 0) p.x = 1; if (p.x > 1) p.x = 0;
+      if (p.y < 0) p.y = 1; if (p.y > 1) p.y = 0;
+      const alpha = p.a * (.7 + .3 * Math.sin(p.pulse));
+      const pg = ctx.createRadialGradient(p.x*W, p.y*H, 0, p.x*W, p.y*H, p.r*3);
+      pg.addColorStop(0, `hsla(${p.h},75%,60%,${alpha})`);
+      pg.addColorStop(1, `hsla(${p.h},75%,60%,0)`);
+      ctx.beginPath();
+      ctx.arc(p.x*W, p.y*H, p.r*3, 0, Math.PI*2);
+      ctx.fillStyle = pg;
+      ctx.fill();
+    });
+
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+
+/* ── CELEBRATION ── */
+function startCelebration() {
+  // Remove any existing confetti canvas
+  const old = document.getElementById('confetti-canvas');
+  if (old) old.remove();
+
+  const cc = document.createElement('canvas');
+  cc.id = 'confetti-canvas';
+  cc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20;';
+  cc.width = window.innerWidth;
+  cc.height = window.innerHeight;
+  document.getElementById('root').appendChild(cc);
+  const cctx = cc.getContext('2d');
+
+  const COLORS = ['#0ea5e9','#10b981','#06b6d4','#34d399','#38bdf8','#6ee7b7','#a7f3d0','#bae6fd','#fbbf24','#f472b6','#c084fc'];
+  const cx = cc.width / 2, cy = cc.height * 0.45;
+
+  // Two bursts: immediate + delayed
+  function makePieces(n, spread) {
+    return Array.from({length:n}, () => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 6 + Math.random() * 12;
+      return {
+        x: cx + (Math.random()-.5)*60,
+        y: cy + (Math.random()-.5)*40,
+        vx: Math.cos(angle) * speed * spread,
+        vy: Math.sin(angle) * speed * spread - 5,
+        gravity: 0.22,
+        drag: 0.98,
+        color: COLORS[Math.floor(Math.random()*COLORS.length)],
+        w: 7 + Math.random()*9,
+        h: 3 + Math.random()*5,
+        angle: Math.random()*Math.PI*2,
+        av: (Math.random()-.5)*0.35,
+        alpha: 1,
+        shape: Math.random() > 0.6 ? 'circle' : Math.random() > 0.5 ? 'rect' : 'tri'
+      };
+    });
+  }
+
+  let pieces = makePieces(100, 1);
+  setTimeout(() => { pieces = pieces.concat(makePieces(60, 0.7)); }, 350);
+
+  let frame = 0;
+  function drawCelebration() {
+    cctx.clearRect(0,0,cc.width,cc.height);
+    frame++;
+    const fadeStart = 90;
+    let any = false;
+    pieces.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= p.drag; p.vy *= p.drag;
+      p.angle += p.av;
+      if (frame > fadeStart) p.alpha -= 0.011;
+      if (p.alpha <= 0 || p.y > cc.height + 30) return;
+      any = true;
+      cctx.save();
+      cctx.globalAlpha = Math.max(0, p.alpha);
+      cctx.translate(p.x, p.y);
+      cctx.rotate(p.angle);
+      cctx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        cctx.beginPath(); cctx.arc(0,0,p.w/2,0,Math.PI*2); cctx.fill();
+      } else if (p.shape === 'tri') {
+        cctx.beginPath(); cctx.moveTo(0,-p.w/2); cctx.lineTo(p.w/2,p.w/2); cctx.lineTo(-p.w/2,p.w/2); cctx.closePath(); cctx.fill();
+      } else {
+        cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      }
+      cctx.restore();
+    });
+    if (any || frame < 100) requestAnimationFrame(drawCelebration);
+    else setTimeout(()=>cc.remove(), 200);
+  }
+  drawCelebration();
+
+  // Floating emojis
+  const emojis = ['🌟','✨','🎉','🎊','💫','⭐','🚀','🎯','🏆','💡'];
+  emojis.forEach((e, i) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.textContent = e;
+      el.style.cssText = `
+        position:fixed; z-index:25; pointer-events:none;
+        font-size:${22+Math.random()*18}px;
+        left:${5+Math.random()*90}vw;
+        top:${50+Math.random()*30}vh;
+        animation: floatUp ${2+Math.random()*1.2}s ease-out forwards;
+      `;
+      document.getElementById('root').appendChild(el);
+      setTimeout(()=>el.remove(), 3500);
+    }, i * 130);
+  });
+}
+
+/* ── ROCKET LAUNCHER ── */
+let rocketId = 0, rocketDir = 0;
+function rocketSVG(id) {
+  const i = id;
+  return `<svg width="90" height="150" viewBox="0 0 90 150" xmlns="http://www.w3.org/2000/svg" style="overflow:visible">
+  <defs>
+    <linearGradient id="rb${i}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="rn${i}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <linearGradient id="rf${i}" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="rfl${i}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fef08a" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#fb923c" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="rw${i}" cx="38%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.4"/>
+    </radialGradient>
+    <filter id="rg${i}" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="rgf${i}" x="-80%" y="-30%" width="260%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Flame -->
+  <g filter="url(#rgf${i})">
+    <ellipse cx="45" cy="132" rx="13" ry="24" fill="url(#rfl${i})">
+      <animate attributeName="ry" values="24;29;22;27;24" dur="0.35s" repeatCount="indefinite"/>
+      <animate attributeName="rx" values="13;10;15;11;13" dur="0.35s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="40" cy="136" rx="7" ry="14" fill="#fde047" opacity="0.65">
+      <animate attributeName="ry" values="14;18;13;16;14" dur="0.28s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="50" cy="136" rx="7" ry="14" fill="#fbbf24" opacity="0.55">
+      <animate attributeName="ry" values="13;16;15;14;13" dur="0.32s" repeatCount="indefinite"/>
+    </ellipse>
+  </g>
+  <!-- Left fin -->
+  <path d="M23,82 L5,118 L23,104 Z" fill="url(#rf${i})"/>
+  <!-- Right fin -->
+  <path d="M67,82 L85,118 L67,104 Z" fill="url(#rf${i})"/>
+  <!-- Engine nozzle -->
+  <path d="M30,108 Q45,116 60,108 L57,120 Q45,126 33,120 Z" fill="#0c2340" opacity="0.6"/>
+  <!-- Body -->
+  <rect x="23" y="48" width="44" height="62" rx="9" fill="url(#rb${i})" filter="url(#rg${i})"/>
+  <!-- Body side panel -->
+  <rect x="23" y="48" width="13" height="62" rx="9" fill="rgba(255,255,255,0.08)"/>
+  <!-- Nose -->
+  <path d="M23,50 Q23,14 45,4 Q67,14 67,50 Z" fill="url(#rn${i})" filter="url(#rg${i})"/>
+  <!-- Nose stripe accent -->
+  <path d="M29,44 Q29,20 45,11 Q61,20 61,44" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+  <!-- Window outer ring -->
+  <circle cx="45" cy="72" r="15" fill="rgba(0,30,60,0.25)" stroke="rgba(186,230,253,0.5)" stroke-width="1.5"/>
+  <!-- Window -->
+  <circle cx="45" cy="72" r="11" fill="url(#rw${i})" stroke="#7dd3fc" stroke-width="1"/>
+  <!-- Window highlight -->
+  <ellipse cx="40" cy="67" rx="5" ry="4" fill="white" opacity="0.3"/>
+  <!-- Panel seam lines -->
+  <line x1="23" y1="85" x2="67" y2="85" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+  <line x1="23" y1="98" x2="67" y2="98" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <!-- Rivet dots -->
+  <circle cx="30" cy="92" r="2" fill="rgba(255,255,255,0.35)"/>
+  <circle cx="60" cy="92" r="2" fill="rgba(255,255,255,0.35)"/>
+  <!-- Body highlight -->
+  <path d="M28,52 Q27,70 28,100" stroke="rgba(255,255,255,0.28)" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- Tip star -->
+  <circle cx="45" cy="6" r="3" fill="#fef9c3" opacity="0.8">
+    <animate attributeName="opacity" values="0.8;0.3;0.8" dur="1.2s" repeatCount="indefinite"/>
+  </circle>
+</svg>`;
+}
+
+function launchRocket() {
+  const root = document.getElementById('root');
+  const el = document.createElement('div');
+  el.className = 'rocket-el';
+  el.style.width = '90px';
+  el.style.height = '150px';
+  el.style.filter = 'drop-shadow(0 0 14px rgba(14,165,233,0.55)) drop-shadow(0 0 6px rgba(251,191,36,0.4))';
+  
+  const id = ++rocketId;
+  el.innerHTML = rocketSVG(id);
+
+  const W = window.innerWidth, H = window.innerHeight;
+  // Strict alternating: 0=left→right diagonal, 1=right→left diagonal, 2=bottom→top (every 3rd)
+  const dir = rocketDir % 3;
+  rocketDir++;
+  let startX, startY, endX, endY;
+  if (dir === 0) {
+    // Left → Right, rising
+    startX = -120; startY = H * 0.5 + Math.random() * (H * 0.35);
+    endX   = W + 150; endY = H * 0.05 + Math.random() * (H * 0.2);
+  } else if (dir === 1) {
+    // Right → Left, rising
+    startX = W + 120; startY = H * 0.5 + Math.random() * (H * 0.35);
+    endX   = -150; endY = H * 0.05 + Math.random() * (H * 0.2);
+  } else {
+    // Bottom → Top, slight diagonal
+    startX = W * 0.15 + Math.random() * (W * 0.7); startY = H + 30;
+    endX   = startX + (Math.random() - 0.5) * W * 0.3; endY = -150;
+  }
+  el.style.left = startX + 'px';
+  el.style.top  = startY + 'px';
+  root.appendChild(el);
+
+  const duration = 5000 + Math.random() * 3000;
+  const startTime = performance.now();
+  const angle = Math.atan2(endY - startY, endX - startX);
+
+  // Point nose in direction of travel
+  el.style.transform = `rotate(${angle + Math.PI/2}rad)`;
+  el.style.transformOrigin = '45px 75px';
+
+  function anim(now) {
+    const p = Math.min(1, (now - startTime) / duration);
+    const ease = p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p+2,2)/2; // easeInOutQuad
+    const x = startX + (endX - startX) * ease;
+    const y = startY + (endY - startY) * ease;
+    el.style.left = x + 'px';
+    el.style.top  = y + 'px';
+    if (p < 1) requestAnimationFrame(anim);
+    else el.remove();
+  }
+  requestAnimationFrame(anim);
+}
+
+function scheduleRockets() {
+  launchRocket();
+  setTimeout(scheduleRockets, 12000 + Math.random() * 10000);
+}
+setTimeout(scheduleRockets, 1800);
+
+
+/* ── ADMIN LOGIN ── */
+function showAdminLogin() {
+  const overlay = document.createElement('div');
+  overlay.id = 'admin-overlay';
+  overlay.style.cssText = `
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(12,35,64,0.45);
+    backdrop-filter:blur(6px);
+    animation:fadeIn .25s ease;
+  `;
+  overlay.innerHTML = `
+    <div style="
+      background:rgba(255,255,255,0.92);
+      border:1px solid rgba(255,255,255,0.95);
+      border-radius:20px;
+      padding:36px 40px;
+      width:320px;
+      box-shadow:0 16px 48px rgba(14,165,233,0.18);
+      animation:fadeUp .3s ease;
+    ">
+      <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:#0c2340;margin-bottom:6px">Área administrativa</div>
+      <div style="font-size:13px;color:#4a7c9a;margin-bottom:22px">Digite a senha para continuar.</div>
+      <input id="admin-pwd" type="password" placeholder="Senha"
+        style="width:100%;padding:12px 16px;border:1.5px solid rgba(14,165,233,0.2);border-radius:12px;
+               font-family:'DM Sans',sans-serif;font-size:15px;color:#0c2340;background:rgba(255,255,255,0.7);
+               outline:none;margin-bottom:10px;box-sizing:border-box;"
+        onkeydown="if(event.key==='Enter') checkAdminPwd()"
+      >
+      <div id="admin-err" style="font-size:12px;color:#ef4444;min-height:18px;margin-bottom:10px"></div>
+      <div style="display:flex;gap:10px">
+        <button onclick="document.getElementById('admin-overlay').remove()"
+          style="flex:1;padding:11px;border:1.5px solid rgba(14,165,233,0.2);border-radius:11px;
+                 background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;color:#4a7c9a;cursor:pointer">
+          Cancelar
+        </button>
+        <button onclick="checkAdminPwd()"
+          style="flex:1;padding:11px;border:none;border-radius:11px;
+                 background:linear-gradient(135deg,#0ea5e9,#0c96d1);
+                 font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:white;cursor:pointer;
+                 box-shadow:0 4px 14px rgba(14,165,233,0.3)">
+          Entrar
+        </button>
+      </div>
+    </div>`;
+  document.getElementById('root').appendChild(overlay);
+  setTimeout(() => document.getElementById('admin-pwd')?.focus(), 100);
+}
+
+function checkAdminPwd() {
+  const pwd = document.getElementById('admin-pwd')?.value;
+  if (pwd === '1234') {
+    document.getElementById('admin-overlay')?.remove();
+    state.screen = 'admin';
+    render();
+  } else {
+    const err = document.getElementById('admin-err');
+    if (err) { err.textContent = 'Senha incorreta. Tente novamente.'; }
+    const inp = document.getElementById('admin-pwd');
+    if (inp) { inp.value = ''; inp.focus(); inp.style.borderColor='rgba(239,68,68,0.5)'; }
+  }
+}
+
+async function clearAllResponses() {
+  if (!confirm('Tem certeza? Todas as respostas da planilha serão apagadas permanentemente.')) return;
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=clear&secret=limpar1234', { mode: 'cors' });
+    const data = await res.json();
+    if (data.status === 'cleared') alert('Planilha zerada com sucesso.');
+    else alert('Erro ao zerar: ' + (data.message||''));
+  } catch(e) { alert('Não foi possível conectar para zerar.'); }
+  renderAdmin();
+}
+
+/* ── INIT ── */
+render();
+</script>
+</html>
